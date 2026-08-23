@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paper Sack Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Space+Mono:wght@400;700&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Paper Sack <span>App</span></h1>
+      <div class="subtitle">DIMENSI &middot; PERFORATOR &middot; RUBBER KLISE &middot; CUTTING LENGTH</div>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tabbtn active" data-tab="tab-dim">1. Dimensi &amp; Berat</button>
+    <button class="tabbtn" data-tab="tab-perf">2. Perforator</button>
+    <button class="tabbtn" data-tab="tab-klise">3. Rubber Klise</button>
+    <button class="tabbtn" data-tab="tab-cl">4. Cutting Length</button>
+  </nav>
+
+  <!-- TAB 1: DIMENSI -->
+  <div class="tabpanel active" id="tab-dim">
+    <div>
+      <button class="btn" onclick="applyPreset(40)">▸ Preset 40 Kg</button>
+      <button class="btn" onclick="applyPreset(50)">▸ Preset 50 Kg</button>
+    </div>
+    <div class="grid">
+      <div class="panel">
+        <h2>Parameter Utama</h2>
+        <h3>Dimensi inti (fixed)</h3>
+        <div class="field-row"><label>Tube width (C)<span class="unit">mm</span></label><input type="number" id="C" value="480"></div>
+        <div class="field-row"><label>Sack length (P)<span class="unit">mm</span></label><input type="number" id="P" value="720"></div>
+        <div class="field-row"><label>Bottom width (B)<span class="unit">mm</span></label><input type="number" id="B" value="115"></div>
+        <h3>Konstruksi</h3>
+        <div class="field-row"><label>Jumlah ply</label>
+          <select id="ply"><option value="2">2 Ply</option><option value="3">3 Ply</option><option value="4">4 Ply</option></select>
+        </div>
+        <div class="field-row"><label>Target Berat Bersih<span class="unit">kg</span></label><input type="number" id="wTarget" value="40"></div>
+        <div class="field-row"><label>Web width (M)<span class="unit">mm</span></label><input type="number" id="M" value="980"></div>
+        <button class="btn" style="font-size:10.5px;padding:5px 10px;" onclick="autoM()">↻ hitung M = 2C+20</button>
+        <div class="field-row"><label>CL (Part Yang Digunakan)<span class="unit">Kosongkan jika sesuai aktual (H)</span></label><input type="number" id="clPartDimiliki" value="" placeholder="Kosongkan jika sesuai aktual (H)"></div>
+        <div class="note-box" id="cl-compensation-note" style="display:none;"></div>
+      </div>
+      <div class="panel">
+        <h2>Hasil Dimensi &amp; Berat</h2>
+        <div class="result-row"><div><div class="rlabel">Stepping pitch (s)</div><div class="rformula">mm</div></div><div class="rvalue">20 mm</div></div>
+        <div class="result-row"><div><div class="rlabel">Overlap (Ü)</div><div class="rformula">mm</div></div><div class="rvalue" id="out-U">–</div></div>
+        <div class="result-row"><div><div class="rlabel">Cutting length (H)</div><div class="rformula">mm</div></div><div class="rvalue" id="out-H">–</div></div>
+        <div class="result-row"><div><div class="rlabel">CL (Part Yang Digunakan)</div><div class="rformula">mm</div></div><div class="rvalue" id="out-clPart">–</div></div>
+        <div class="result-row"><div><div class="rlabel">Tube length (A)</div><div class="rformula">mm</div></div><div class="rvalue" id="out-A">–</div></div>
+        <div class="result-row"><div><div class="rlabel">Half bottom width plus overlap (L)</div><div class="rformula">mm</div></div><div class="rvalue" id="out-L">–</div></div>
+        <div class="result-row"><div><div class="rlabel">Double bottom width plus overlap (F)</div><div class="rformula">mm</div></div><div class="rvalue" id="out-F">–</div></div>
+        <div class="result-row"><div><div class="rlabel">Volume estimasi (dimensi kosong)</div><div class="rformula">liter</div></div><div class="rvalue" id="out-vol">–</div></div>
+        <div class="warn-box" id="range-warn" style="display:none;"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h2>Kalkulator Densitas Bulk Campuran</h2>
+        <h3>Preset jenis semen</h3>
+        <button class="btn" onclick="applyCementPreset('OPC')">▸ OPC</button>
+        <button class="btn" onclick="applyCementPreset('PPC')">▸ PPC</button>
+        <button class="btn" onclick="applyCementPreset('PCC')">▸ PCC</button>
+        <button class="btn" onclick="applyCementPreset('PUTIH')">▸ Semen Putih</button>
+
+        <h3>Komposisi &amp; densitas bahan</h3>
+        <div class="field-row"><label>% OPC (semen murni)<span class="unit">%</span></label><input type="number" id="pctOPC" value="75"></div>
+        <div class="field-row"><label>% Blend (material campuran)<span class="unit">%</span></label><input type="number" id="pctBlend" value="25"></div>
+        <div class="field-row"><label>Densitas bulk OPC (loose)<span class="unit">g/cm&sup3;</span></label><input type="number" id="bdOPC" value="1.44" step="0.01"></div>
+        <div class="field-row"><label>Densitas bulk Blend (loose)<span class="unit">g/cm&sup3;</span></label><input type="number" id="bdBlend" value="0.90" step="0.01"></div>
+        <div class="field-row"><label>Safety Factor Ruang &amp; Aerasi<span class="unit">Sesuaikan Dengan Hasil Lapangan</span></label><input type="number" id="toleransiDesain" value="10" step="0.5"></div>
+        <div class="note-box">Metode ukur: wadah volume diketahui, diisi bebas (loose, tanpa dipadatkan), diratakan, ditimbang. Berat ÷ volume wadah = densitas bulk. Seluruh angka di atas (% OPC, % Blend, BD OPC, BD Blend, Safety Factor) bukan angka baku -- sesuaikan sendiri kapan saja berdasarkan hasil pengukuran/pengalaman aktual di lapangan (misal dinaikkan kalau banyak sack pecah).</div>
+      </div>
+      <div class="panel">
+        <h2>Hasil Densitas &amp; Volume Target</h2>
+        <div class="result-row"><div><div class="rlabel">BD campuran (referensi, hasil rumus komposisi)</div><div class="rformula">kg/liter</div></div><div class="rvalue" id="out-bdCampuran">–</div></div>
+        <div class="result-row"><div><div class="rlabel">BD campuran</div><div class="rformula">kg/m³</div></div><div class="rvalue" id="out-bdCampuranKgM3">–</div></div>
+        <div class="result-row"><div><div class="rlabel">Densitas Desain</div><div class="rformula">kg/liter</div></div><div class="rvalue" id="out-densitasDesain">–</div></div>
+        <div class="result-row"><div><div class="rlabel">VOLUME Fisik Aktual</div><div class="rformula">liter</div></div><div class="rvalue" id="out-volumeFisikCompare">–</div></div>
+        <div class="result-row highlight" style="flex-direction:column; align-items:stretch;">
+          <div class="rlabel">BERAT TERTAMPUNG</div>
+          <div class="rformula">kg</div>
+          <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:6px;">
+            <span class="rvalue" id="out-beratTertampung" style="font-size:28px;">–</span>
+            <span id="out-selisihDesain" style="font-family:'Space Mono', monospace; font-weight:700; font-size:16px;">–</span>
+          </div>
+          <div class="note-box" id="selisih-desain-note" style="margin-top:8px;"></div>
+        </div>
+        <div class="note-box" id="cross-check-note"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: PERFORATOR -->
+  <div class="tabpanel" id="tab-perf">
+    <div class="panel">
+      <h2>Tabel 1 — Jarak dari Jig (b1, d1)</h2>
+      <table id="tbl-bd"><thead><tr><th>Ply</th><th>g</th><th>b1 (mm)</th><th>d1 (mm)</th></tr></thead><tbody></tbody></table>
+      <div class="note-box">g diambil dari chart "without bottom patch", rentang B 100–140mm. Jika B di luar rentang ini, hasil tidak dapat dihitung — lihat peringatan di Tab 1.</div>
+    </div>
+    <div class="panel" id="pattern-container">
+      <h2>Pola Perforasi</h2>
+      <div id="pattern-svg-ply1"></div>
+      <div id="pattern-svg-ply2"></div>
+      <div id="pattern-svg-ply3" style="display:none;"></div>
+      <div id="pattern-svg-ply4" style="display:none;"></div>
+    </div>
+    <div class="panel">
+      <h2>Tabel 2 — Ukuran Pisau Tipe M (r1, e1, t1, u1, v1)</h2>
+      <table id="tbl-knife"><thead><tr><th>Ply</th><th>r1 (mm)</th><th>e1 (mm)</th><th>t1 (mm)</th><th>u1 (mm)</th><th>v1 (mm)</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <!-- TAB 3: RUBBER KLISE -->
+  <div class="tabpanel" id="tab-klise">
+    <div class="grid">
+      <div class="panel">
+        <h2>Jarak Lem (tetap)</h2>
+        <div class="field-row"><label>Tepi luar<span class="unit">mm</span></label><input type="number" id="tepiLuar" value="12"></div>
+        <div class="field-row"><label>Tepi dalam<span class="unit">mm</span></label><input type="number" id="tepiDalam" value="10"></div>
+        <div class="field-row"><label>Tepi samping<span class="unit">mm</span></label><input type="number" id="tepiSamping" value="12"></div>
+        <div class="field-row"><label>Tepi isi<span class="unit">mm</span></label><input type="number" id="tepiIsi" value="20"></div>
+        <div class="field-row"><label>Faktor reduksi silinder lem</label><input type="number" id="reduksi" value="0.975" step="0.001"></div>
+      </div>
+      <div class="panel">
+        <h2>Hasil Rubber Klise</h2>
+        <table id="tbl-klise"><tbody></tbody></table>
+      </div>
+    </div>
+    <div class="panel" id="klise-pattern-container">
+      <h2>Sketsa Pola Rubber Klise (sudut, T/L)</h2>
+      <div id="pattern-svg-klise"></div>
+    </div>
+    <div class="panel">
+      <h2>Posisi Pemasangan (X, Y)</h2>
+      <div class="result-row"><div><div class="rlabel">X — bottom center distance</div><div class="rformula">(B−70) × 0,5</div></div><div class="rvalue" id="out-X">–</div></div>
+      <div class="result-row"><div><div class="rlabel">Y — distance paste pad ke leading sack edge</div><div class="rformula">35 + (B−70) × 0,5</div></div><div class="rvalue" id="out-Y">–</div></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: CUTTING LENGTH -->
+  <div class="tabpanel" id="tab-cl">
+    <div class="grid">
+      <div class="panel">
+        <h2>Flexa — Silinder Chop</h2>
+        <div class="field-row"><label>Silinder Chop tersedia (setara CL)<span class="unit">Kosongkan jika tidak ada part existing</span></label><input type="number" id="silinderTersedia" value="" step="0.01" placeholder="kosongkan jika tidak ada"></div>
+        <div class="result-row"><div><div class="rlabel">Cutting Length yang dipakai</div></div><div class="rvalue" id="cl-h">–</div></div>
+        <div class="result-row"><div><div class="rlabel">Tebal Chop (jari-jari)</div><div class="rformula"></div></div><div class="rvalue">3,16 mm</div></div>
+        <div class="result-row"><div><div class="rlabel">Lapisan Tambahan/Tebal Bahan</div><div class="rformula"></div></div><div class="rvalue" id="cl-lapisan">–</div></div>
+        <div class="result-row"><div><div class="rlabel">Diameter Silinder (Tanpa Chop)</div><div class="rformula"></div></div><div class="rvalue" id="cl-diaSilinder">–</div></div>
+        <div class="result-row"><div><div class="rlabel">Diameter Silinder + Chop</div><div class="rformula"></div></div><div class="rvalue" id="cl-diaTotal">–</div></div>
+        <div class="result-row highlight"><div><div class="rlabel">Keliling Silinder + Chop</div><div class="rformula"></div></div><div class="rvalue" id="cl-kelilingTotal">–</div></div>
+      </div>
+      <div class="panel">
+        <h2>Gear Flexa</h2>
+        <div class="result-row"><div><div class="rlabel">Cutting Length (mm)</div></div><div class="rvalue" id="cl-gear-cl">–</div></div>
+        <div class="result-row"><div><div class="rlabel">Jumlah gigi</div><div class="rformula"></div></div><div class="rvalue" id="cl-gigi-auto">–</div></div>
+        <div class="result-row"><div><div class="rlabel">Diameter gear (Da)</div><div class="rformula"></div></div><div class="rvalue" id="cl-gear">–</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Bantalan Perforator &amp; Setting Manual</h2>
+      <div class="result-row"><div><div class="rlabel">Estimasi tebal bantalan</div><div class="rformula"></div></div><div class="rvalue" id="cl-bantalan">–</div></div>
+      <div class="note-box">Tuas cut-off length: setting manual, rentang 480–850mm. Tear-off unit: setting manual pakai tombol maju/mundur (step 1mm), tidak ada rumus.</div>
+    </div>
+  </div>
+
+  <footer>
+    Semua dimensi (C, P, B) merepresentasikan ukuran kantong SEBELUM diisi semen (kondisi kosong/flat hasil produksi). Chart g memakai versi "without bottom patch" sebagai default.
+  </footer>
+</div>
+
+<script src="js/pattern-klise-embedded.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
