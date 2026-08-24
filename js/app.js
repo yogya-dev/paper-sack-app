@@ -224,11 +224,11 @@ function calcAll(){
     perPly.push({i,gi,b1,d1,e1,r1,t1,u1,v1});
 
     const trBd = document.createElement('tr');
-    trBd.innerHTML = `<td>Ply ${i}</td><td>${fmt(gi,0)}</td><td>${fmt(b1,2)}</td><td>${fmt(d1,2)}</td>`;
+    trBd.innerHTML = `<td>Ply ${i}</td><td>${fmt(gi,0)}</td><td>${fmt(b1,0)}</td><td>${fmt(d1,0)}</td>`;
     bdBody.appendChild(trBd);
 
     const trKnife = document.createElement('tr');
-    trKnife.innerHTML = `<td>Ply ${i}</td><td>${fmt(r1,2)}</td><td>${fmt(e1,2)}</td><td>${fmt(t1,2)}</td><td>${fmt(u1,2)}</td><td>${fmt(v1,2)}</td>`;
+    trKnife.innerHTML = `<td>Ply ${i}</td><td>${fmt(r1,0)}</td><td>${fmt(e1,0)}</td><td>${fmt(t1,0)}</td><td>${fmt(u1,0)}</td><td>${fmt(v1,0)}</td>`;
     knifeBody.appendChild(trKnife);
 
     if(r1!==null){
