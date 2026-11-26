@@ -186,7 +186,7 @@ function calcAll(){
   const crossNote = document.getElementById('cross-check-note');
   if(volumeLiter>0 && volumeDesainLiter>0){
     const diffPct = ((volumeLiter-volumeDesainLiter)/volumeDesainLiter)*100;
-    crossNote.textContent = 'Cross-check: volume dari dimensi sack (Tab 1 atas) = '+fmt(volumeLiter,2)+' liter, vs volume desain target = '+fmt(volumeDesainLiter,2)+' liter. Selisih '+fmt(diffPct,1)+'%. Selisih besar bisa jadi indikasi dimensi sack kurang/lebih besar dari kebutuhan.';
+    crossNote.textContent = 'Cross-check: volume dari dimensi sack (Tab 1 atas) = '+fmt(volumeLiter,2)+' liter, vs volume desain target = '+fmt(volumeDesainLiter,2)+' liter. Selisih '+fmt(diffPct,1)+'%. Selisih besar bisa jadi indikasi dimensi sack kurang/lebih besar dari kebutuhan -- untuk validasi, cek juga "Volume dari dimensi sack" di atas terhadap hasil aplikasi Go2Sack (Mondi) dengan C/P/B yang sama, karena keduanya pakai rumus volume yang identik.';
   }
 
   const gRow = lookupG(B);
@@ -396,4 +396,4 @@ window.onafterprint = clearExportClasses;
 
 document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calcAll));
 applyPreset(40);
-applyCementPreset('PCC');
+applyCementPreset('OPC');
