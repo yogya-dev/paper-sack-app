@@ -136,7 +136,7 @@ function calcAll(){
   }
 
   const A = H_effective+s;
-  const Lp = B + U_overlap_final/2;
+  const Lp = (B + U_overlap_final)/2;
   const F = 2*B + U_overlap_final;
   const volumeLiter = (C*C) * (0.2668*P + 0.4047*B - 0.1399*C) * 0.000001;
 
@@ -286,12 +286,12 @@ function calcAll(){
     const Lb = (F/2 - x - tepiSamping - tepiIsi) * reduksi;
     const Pl = (u1Ply1 - 2*tepiSamping) * reduksi;
     const Pd = Pl - (Lb*2);
-    const T = Lp - tepiLuar - tepiDalam;
+    const T = (F - B)/2 - tepiLuar - tepiDalam;
     const Lt = U_overlap_final - (2*tepiSamping);
     const Td = T - Lt;
     const L1 = Lb - ((g2-g1)*reduksi);
     const L2 = Lb - L1;
-    const T1 = Lp - s - (2*tepiLuar);
+    const T1 = (F - B)/2 - s - (2*tepiLuar);
     const T2 = T - T1;
     let L3=null, T3=null;
     if(plyCount>=3){ L3 = Lb - L1 - L2; T3 = T - T1 - T2; }
@@ -357,6 +357,42 @@ function calcAll(){
   document.getElementById('cl-gear').textContent = fmt(gearDaAuto,2)+' mm';
   document.getElementById('cl-bantalan').textContent = fmt(bantalan,2)+' mm';
 }
+
+// ===== Export PDF (via dialog print browser, tanpa library) =====
+const EXPORT_TAB_MAP = [
+  ['export-tab-dim',   'tab-dim'],
+  ['export-tab-perf',  'tab-perf'],
+  ['export-tab-klise', 'tab-klise'],
+  ['export-tab-cl',    'tab-cl']
+];
+
+function clearExportClasses(){
+  document.querySelectorAll('.tabpanel.export-selected, .tabpanel.export-last').forEach(el=>{
+    el.classList.remove('export-selected', 'export-last');
+  });
+}
+
+function exportToPDF(){
+  const selectedIds = EXPORT_TAB_MAP
+    .filter(([checkboxId]) => document.getElementById(checkboxId).checked)
+    .map(([, panelId]) => panelId);
+
+  if (selectedIds.length === 0) {
+    alert('Pilih minimal satu tab untuk di-export.');
+    return;
+  }
+
+  clearExportClasses();
+  selectedIds.forEach((panelId, idx) => {
+    const panel = document.getElementById(panelId);
+    panel.classList.add('export-selected');
+    if (idx === selectedIds.length - 1) panel.classList.add('export-last');
+  });
+
+  window.print();
+}
+
+window.onafterprint = clearExportClasses;
 
 document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calcAll));
 applyPreset(40);

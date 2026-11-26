@@ -135,3 +135,141 @@
       white-space: nowrap;
     }
   }
+
+  /* ===== Panel Export PDF (tampilan layar) ===== */
+  .export-options{display:flex; flex-wrap:wrap; gap:8px 22px; margin-bottom:12px;}
+  .export-options label{font-size:12.5px; color:var(--paper-dim); display:flex; align-items:center; gap:6px; cursor:pointer;}
+  .export-options input[type=checkbox]{accent-color:var(--amber); width:15px; height:15px; margin:0;}
+
+  /* ===== Export PDF (print) ===== */
+  @page { size: landscape; margin: 10mm; }
+
+  @media print {
+    /* --- Warna: latar putih, teks gelap --- */
+    :root{
+      --bg-deep:#fff; --bg-panel:#fff; --bg-panel-2:#fff;
+      --grid-line:transparent;
+      --paper:#000; --paper-dim:#222; --paper-faint:#444;
+      --amber:#a35f00; --amber-dim:#c98a2b;
+      --border:rgba(0,0,0,0.25);
+    }
+    html, body{
+      background:#fff !important;
+      color:#000;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body{padding:0; min-height:0;}
+    .wrap, header, .panel, table, th, td, input[type=number], select{background:transparent !important;}
+    tr:hover td{background:transparent;}
+    .warn-box{color:#a8321a;}
+    /* SVG rubber klise: garis/teks putih jadi hitam, hijau lime digelapkan */
+    #pattern-svg-klise svg [stroke="white"]{stroke:#000;}
+    #pattern-svg-klise svg [fill="white"]{fill:#000;}
+    #pattern-svg-klise svg [stroke="lime"]{stroke:#1a9e1a;}
+    #pattern-svg-klise svg [fill="lime"]{fill:#1a9e1a;}
+
+    .wrap{max-width:none;}
+
+    /* --- Elemen yang tidak ikut print --- */
+    nav,
+    .btn,
+    #export-panel-wrapper,
+    #density-panel-wrapper,
+    footer{display:none !important;}
+
+    /* --- Hanya tab terpilih yang dicetak, 1 tab = 1 halaman --- */
+    .tabpanel{display:none !important;}
+    .tabpanel.export-selected{display:block !important; page-break-after:always; break-after:page;}
+    .tabpanel.export-selected.export-last{page-break-after:auto; break-after:auto;}
+
+    /* --- Ukuran umum (lebih kecil dari layar) --- */
+    header{padding-bottom:4px; margin-bottom:6px;}
+    h1{font-size:20px;}
+    .subtitle{font-size:8.5px; margin-top:2px;}
+
+    .grid{grid-template-columns:1fr 1fr; gap:10px;}
+    .panel{padding:8px 12px 10px; margin-bottom:8px; break-inside:avoid; page-break-inside:avoid;}
+    .panel h2{font-size:14px; margin-bottom:6px;}
+    .panel h3{font-size:9px; margin:8px 0 4px; padding-top:6px;}
+
+    .field-row{grid-template-columns:1fr 80px; gap:6px; margin-bottom:4px;}
+    .field-row label{font-size:10.5px;}
+    .field-row .unit{font-size:8.5px;}
+    input[type=number], select{font-size:11px; padding:3px 6px;}
+
+    table{font-size:10.5px; margin-bottom:6px;}
+    th, td{padding:4px 8px;}
+    th{font-size:9.5px;}
+    .table-scroll{overflow:visible; margin-bottom:4px;}
+
+    .result-row{padding:4px 0;}
+    .result-row .rlabel{font-size:10.5px;}
+    .result-row .rformula{font-size:8.5px;}
+    .result-row .rvalue{font-size:12.5px;}
+    .result-row.highlight{padding:6px;}
+    .result-row.highlight .rvalue{font-size:16px;}
+    #out-beratTertampung{font-size:18px !important;}
+    #out-selisihDesain{font-size:12px !important;}
+
+    .warn-box, .note-box{font-size:9.5px; padding:5px 10px; margin:6px 0; line-height:1.4;}
+
+    /* --- Dimensi & Berat: 3 kolom (Parameter | Hasil Dimensi | Hasil Densitas) supaya muat 1 halaman --- */
+    #tab-dim.export-selected{display:grid !important; grid-template-columns:repeat(3, 1fr); gap:8px; align-items:start;}
+    #tab-dim.export-selected > div:first-child{display:none;} /* baris tombol preset */
+    #tab-dim.export-selected > .grid{display:contents;}
+    #tab-dim.export-selected .panel{margin:0;}
+
+    /* --- Perforator & Rubber Klise: wajib muat 1 halaman --- */
+    #tab-perf.export-selected,
+    #tab-klise.export-selected,
+    #tab-perf.export-selected .panel,
+    #tab-klise.export-selected .panel{page-break-inside:avoid; break-inside:avoid;}
+
+    #tab-perf.export-selected .panel,
+    #tab-klise.export-selected .panel{padding:5px 8px 6px; margin:0;}
+    #tab-perf.export-selected .panel h2,
+    #tab-klise.export-selected .panel h2{font-size:11.5px; margin:0 0 4px;}
+    #tab-perf.export-selected table,
+    #tab-klise.export-selected table{font-size:9px; margin-bottom:0;}
+    #tab-perf.export-selected th,
+    #tab-perf.export-selected td,
+    #tab-klise.export-selected th,
+    #tab-klise.export-selected td{padding:2px 6px;}
+    #tab-perf.export-selected th,
+    #tab-klise.export-selected th{font-size:8px;}
+    #tab-perf.export-selected .note-box,
+    #tab-klise.export-selected .note-box{font-size:8px; padding:3px 8px; margin:4px 0 0; line-height:1.3;}
+    #tab-klise.export-selected .field-row{grid-template-columns:1fr 60px; gap:4px; margin-bottom:2px;}
+    #tab-klise.export-selected .field-row label{font-size:9px;}
+    #tab-klise.export-selected .field-row .unit{display:inline; margin:0 0 0 4px; font-size:7.5px;}
+    #tab-klise.export-selected input[type=number]{font-size:9px; padding:1px 4px;}
+    #tab-klise.export-selected .result-row{padding:2px 0;}
+    #tab-klise.export-selected .result-row .rlabel{font-size:9px;}
+    #tab-klise.export-selected .result-row .rformula{font-size:7.5px;}
+    #tab-klise.export-selected .result-row .rvalue{font-size:10.5px;}
+
+    /* Perforator: tabel 1 & 2 berdampingan di atas, pola perforasi di bawah (lebar penuh) */
+    #tab-perf.export-selected{display:grid !important; grid-template-columns:1fr 1fr; gap:6px;}
+    #tab-perf.export-selected > .panel:first-child{grid-column:1; grid-row:1;}
+    #tab-perf.export-selected > .panel:last-child{grid-column:2; grid-row:1;}
+    #tab-perf.export-selected > #pattern-container{grid-column:1 / -1; grid-row:2;}
+
+    /* Gambar pola perforasi: tinggi dibatasi (cukup untuk 4 ply dalam 1 halaman) */
+    #pattern-svg-ply1, #pattern-svg-ply2, #pattern-svg-ply3, #pattern-svg-ply4{margin-bottom:3px;}
+    #pattern-svg-ply1 svg, #pattern-svg-ply2 svg,
+    #pattern-svg-ply3 svg, #pattern-svg-ply4 svg{width:100%; height:26mm;}
+    /* 2 ply: hanya 2 gambar, jadi boleh lebih besar */
+    #pattern-container:has(#pattern-svg-ply3[style*="none"]) svg{height:40mm;}
+    .pattern-bar{height:34px; margin:4px 0 2px;}
+    .pattern-seg{font-size:8.5px;}
+    .pattern-e1row{margin-bottom:4px;}
+    .plylabel{font-size:8.5px;}
+
+    /* Rubber Klise: input + tabel + X/Y di kolom kiri, sketsa di kolom kanan */
+    #tab-klise.export-selected{display:grid !important; grid-template-columns:1fr 1.6fr; gap:6px;}
+    #tab-klise.export-selected > .grid{grid-column:1; grid-row:1; grid-template-columns:1fr; gap:6px;}
+    #tab-klise.export-selected > #klise-pattern-container{grid-column:2; grid-row:1 / span 2;}
+    #tab-klise.export-selected > .panel:last-child{grid-column:1; grid-row:2;}
+    #pattern-svg-klise svg{width:100%; height:105mm;}
+  }
