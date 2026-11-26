@@ -33,7 +33,7 @@ Supaya perubahan file kelihatan otomatis tanpa refresh manual terus-menerus, dis
 
 Banyak nilai di aplikasi ini masih **placeholder/contoh**, bukan hasil konfirmasi final:
 - Preset dimensi 40kg (C:470/P:575/B:110) dan 50kg (C:495/P:600/B:127) — sudah dikonfirmasi
-- Preset jenis semen (OPC/PPC/PCC/Semen Putih) — sudah dikonfirmasi
+- Densitas bahan: 1 input netral (default 1,44 g/cm³), tanpa preset semen dan tanpa safety factor
 - Chart g (without bottom patch, rentang B 100-140mm) — sudah dikonfirmasi
 - Rumus rubber klise dan cutting length Flexa — sudah dikonfirmasi
 - Bagian yang MASIH placeholder/belum final: lihat komentar `TODO` atau catatan di dalam `app.js`

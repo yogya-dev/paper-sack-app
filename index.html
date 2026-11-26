@@ -80,26 +80,11 @@
       <div id="density-panel-wrapper">
       <div class="panel">
         <h2>Kalkulator Densitas Bulk Campuran</h2>
-        <h3>Preset jenis semen</h3>
-        <button class="btn" onclick="applyCementPreset('OPC')">▸ OPC</button>
-        <button class="btn" onclick="applyCementPreset('PPC')">▸ PPC</button>
-        <button class="btn" onclick="applyCementPreset('PCC')">▸ PCC</button>
-        <button class="btn" onclick="applyCementPreset('PUTIH')">▸ Semen Putih</button>
-
-        <h3>Komposisi &amp; densitas bahan</h3>
-        <div class="field-row"><label>% OPC (semen murni)<span class="unit">%</span></label><input type="number" id="pctOPC" value="75"></div>
-        <div class="field-row"><label>% Blend (material campuran)<span class="unit">%</span></label><input type="number" id="pctBlend" value="25"></div>
-        <div class="field-row"><label>Densitas bulk OPC (loose)<span class="unit">g/cm&sup3;</span></label><input type="number" id="bdOPC" value="1.44" step="0.01"></div>
-        <div class="field-row"><label>Densitas bulk Blend (loose)<span class="unit">g/cm&sup3;</span></label><input type="number" id="bdBlend" value="0.90" step="0.01"></div>
-        <div class="field-row"><label>Safety Factor Ruang &amp; Aerasi<span class="unit">Sesuaikan Dengan Hasil Lapangan</span></label><input type="number" id="toleransiDesain" value="10" step="0.5"></div>
-        <div class="note-box">Metode ukur: wadah volume diketahui, diisi bebas (loose, tanpa dipadatkan), diratakan, ditimbang. Berat ÷ volume wadah = densitas bulk. Seluruh angka di atas (% OPC, % Blend, BD OPC, BD Blend, Safety Factor) bukan angka baku -- sesuaikan sendiri kapan saja berdasarkan hasil pengukuran/pengalaman aktual di lapangan (misal dinaikkan kalau banyak sack pecah).</div>
+        <div class="field-row"><label>Densitas Bahan (Bulk Density)<span class="unit">g/cm&sup3;</span></label><input type="number" id="densitasBahan" value="1.44" step="0.01"></div>
       </div>
       </div><!-- /#density-panel-wrapper -->
       <div class="panel">
         <h2>Hasil Densitas &amp; Volume Target</h2>
-        <div class="result-row"><div><div class="rlabel">BD campuran (referensi, hasil rumus komposisi)</div><div class="rformula">kg/liter</div></div><div class="rvalue" id="out-bdCampuran">–</div></div>
-        <div class="result-row"><div><div class="rlabel">BD campuran</div><div class="rformula">kg/m³</div></div><div class="rvalue" id="out-bdCampuranKgM3">–</div></div>
-        <div class="result-row"><div><div class="rlabel">Densitas Desain</div><div class="rformula">kg/liter</div></div><div class="rvalue" id="out-densitasDesain">–</div></div>
         <div class="result-row"><div><div class="rlabel">VOLUME Fisik Aktual</div><div class="rformula">liter</div></div><div class="rvalue" id="out-volumeFisikCompare">–</div></div>
         <div class="result-row highlight" style="flex-direction:column; align-items:stretch;">
           <div class="rlabel">BERAT TERTAMPUNG</div>
@@ -110,7 +95,7 @@
           </div>
           <div class="note-box" id="selisih-desain-note" style="margin-top:8px;"></div>
         </div>
-        <div class="note-box" id="cross-check-note"></div>
+        <div class="note-box">Volume dihitung menggunakan rumus referensi Go2Sack (berdasarkan dimensi C/P/B sack). Untuk hasil berat yang lebih presisi, sesuaikan Densitas Bahan di panel sebelah.</div>
       </div>
     </div>
   </div>

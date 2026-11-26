@@ -27,21 +27,6 @@ function applyPreset(kg){
   autoM(); calcAll();
 }
 
-const cementPresets = {
-  OPC:   {pctBlend:0,  pctOPC:100, bdOPC:1.44, bdBlend:0,    sfKemasan:4},
-  PPC:   {pctBlend:25, pctOPC:75,  bdOPC:1.44, bdBlend:1.05, sfKemasan:6},
-  PCC:   {pctBlend:20, pctOPC:80,  bdOPC:1.44, bdBlend:1.00, sfKemasan:7},
-  PUTIH: {pctBlend:0,  pctOPC:100, bdOPC:1.15, bdBlend:0,    sfKemasan:6},
-};
-function applyCementPreset(type){
-  const p = cementPresets[type];
-  if(!p) return;
-  setVal('pctBlend', p.pctBlend);
-  setVal('pctOPC', p.pctOPC);
-  setVal('bdOPC', p.bdOPC);
-  setVal('bdBlend', p.bdBlend);
-  calcAll();
-}
 function autoM(){ setVal('M', (2*num('C')+20).toFixed(0)); calcAll(); }
 
 const patternSvgCache = {}; // key: file path, value: pristine SVG text (string)
@@ -148,25 +133,10 @@ function calcAll(){
   document.getElementById('out-F').textContent = fmt(F,2)+' mm';
   document.getElementById('out-vol').textContent = fmt(volumeLiter,2)+' liter';
 
-  // Kalkulator densitas bulk campuran
-  const pctOPC=num('pctOPC'), pctBlend=num('pctBlend'), bdOPC=num('bdOPC'), bdBlend=num('bdBlend');
-  const wTarget=num('wTarget');
-  const fOPC = bdOPC>0 ? (pctOPC/100)/bdOPC : 0;
-  const fBlend = bdBlend>0 ? (pctBlend/100)/bdBlend : 0;
-  const Ssum = fOPC+fBlend;
-  const bdCampuran = Ssum>0 ? 1/Ssum : 0;
-  const bdCampuranKgM3 = bdCampuran*1000;
-
-  document.getElementById('out-bdCampuran').textContent = fmt(bdCampuran,3)+' g/cm³';
-  document.getElementById('out-bdCampuranKgM3').textContent = fmt(bdCampuranKgM3,1)+' kg/m³';
-
-  const toleransiDesain = num('toleransiDesain');
-  const densitasDesain = bdCampuran * (1 + toleransiDesain/100);
-  document.getElementById('out-densitasDesain').textContent = fmt(densitasDesain, 3) + ' kg/liter';
-  const volumeDesainLiter = densitasDesain > 0
-    ? (wTarget * (1 + toleransiDesain/100)) / densitasDesain
-    : 0;
-  const beratTertampung = volumeLiter * densitasDesain;
+  // Densitas bahan & berat tertampung
+  const wTarget = num('wTarget');
+  const bdCampuran = num('densitasBahan'); // g/cm³ = kg/liter, langsung dari input
+  const beratTertampung = volumeLiter * bdCampuran;
 
   document.getElementById('out-volumeFisikCompare').textContent = fmt(volumeLiter, 2) + ' liter';
   document.getElementById('out-beratTertampung').textContent = fmt(beratTertampung, 2) + ' kg';
@@ -181,12 +151,6 @@ function calcAll(){
     selisihNote.textContent = '✓ Berat tertampung LEBIH dari target -- sack cukup/lebih dari cukup menampung target berat.';
   } else {
     selisihNote.textContent = '⚠ Berat tertampung KURANG dari target -- sack berisiko tidak muat menampung target berat penuh.';
-  }
-
-  const crossNote = document.getElementById('cross-check-note');
-  if(volumeLiter>0 && volumeDesainLiter>0){
-    const diffPct = ((volumeLiter-volumeDesainLiter)/volumeDesainLiter)*100;
-    crossNote.textContent = 'Cross-check: volume dari dimensi sack (Tab 1 atas) = '+fmt(volumeLiter,2)+' liter, vs volume desain target = '+fmt(volumeDesainLiter,2)+' liter. Selisih '+fmt(diffPct,1)+'%. Selisih besar bisa jadi indikasi dimensi sack kurang/lebih besar dari kebutuhan -- untuk validasi, cek juga "Volume dari dimensi sack" di atas terhadap hasil aplikasi Go2Sack (Mondi) dengan C/P/B yang sama, karena keduanya pakai rumus volume yang identik.';
   }
 
   const gRow = lookupG(B);
@@ -396,4 +360,3 @@ window.onafterprint = clearExportClasses;
 
 document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calcAll));
 applyPreset(40);
-applyCementPreset('OPC');
